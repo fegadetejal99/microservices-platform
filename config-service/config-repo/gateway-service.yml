@@ -1,0 +1,5 @@
+# Centralized configuration overrides for gateway-service.
+gateway:
+  rate-limit:
+    max-requests: 60
+    window-seconds: 60

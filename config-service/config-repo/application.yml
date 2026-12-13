@@ -1,0 +1,10 @@
+# Shared defaults served to all Spring Boot services by config-service.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+platform:
+  environment: ${PLATFORM_ENV:local}
+  version: "1.0.0"

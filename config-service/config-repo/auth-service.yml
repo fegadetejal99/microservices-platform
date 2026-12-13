@@ -1,0 +1,5 @@
+# Centralized configuration overrides for auth-service.
+auth:
+  jwt:
+    issuer: auth-service
+    expiration-seconds: 3600

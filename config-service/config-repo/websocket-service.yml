@@ -1,0 +1,3 @@
+# Centralized configuration overrides for websocket-service.
+redis:
+  task-status-channel: task.status.changed
