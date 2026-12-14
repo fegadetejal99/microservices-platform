@@ -1,0 +1,29 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: auth-service
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+
+auth:
+  jwt:
+    # Local development secret. Always override via JWT_SECRET in production.
+    secret: ${JWT_SECRET:dev-only-change-me-super-secret-jwt-key-32-bytes}
+    issuer: ${JWT_ISSUER:auth-service}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+  demo-user:
+    username: ${DEMO_USERNAME:demo}
+    password: ${DEMO_PASSWORD:demo}
+    role: ${DEMO_ROLE:USER}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
