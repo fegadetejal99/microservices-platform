@@ -1,42 +1,141 @@
 server:
-  port: 8081
+  port: ${SERVER_PORT:8081}
+
+gateway:
+  auth:
+    enabled: ${AUTH_ENABLED:true}
+    secret: ${JWT_SECRET:dev-only-change-me-super-secret-jwt-key-32-bytes}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    max-requests: ${RATE_LIMIT_MAX_REQUESTS:60}
+    window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 6
+        minimum-number-of-calls: 3
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 5s
 
 springdoc:
   override-with-gateway-url: true
   swagger-ui:
     path: /swagger-ui.html
     urls:
-      - name: testing-service
+      - name: auth-service
+        url: /docs/auth/v3/api-docs
+      - name: task-service
+        url: /docs/tasks/openapi.json
+      - name: websocket-service
         url: /proxy/v3/api-docs
 
 spring:
+  application:
+    name: gateway-service
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
   cloud:
     gateway:
       globalcors:
         corsConfigurations:
           '[/**]':
             allowedOrigins:
-              - "http://localhost:3000"
+              - "${ALLOWED_ORIGIN:http://localhost:3000}"
             allowedMethods:
               - GET
               - POST
-              - OPTIONS
+              - PATCH
               - PUT
               - DELETE
+              - OPTIONS
             allowedHeaders:
               - "*"
+            exposedHeaders:
+              - X-Trace-Id
+              - X-RateLimit-Limit
+              - X-RateLimit-Remaining
             allowCredentials: true
 
       routes:
+        # Centralized authentication service
+        - id: auth-service-route
+          uri: ${AUTH_SERVICE_URL:http://auth-service:8082}
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: authServiceCB
+                fallbackUri: forward:/fallback/auth
+
+        # OpenAPI spec proxy for auth-service (for aggregated Swagger UI)
+        - id: auth-docs-route
+          uri: ${AUTH_SERVICE_URL:http://auth-service:8082}
+          predicates:
+            - Path=/docs/auth/**
+          filters:
+            - RewritePath=/docs/auth/(?<segment>.*), /${segment}
+
+        # Polyglot FastAPI task service (protected by JWT + circuit breaker)
+        - id: task-service-route
+          uri: ${TASK_SERVICE_URL:http://task-service:8000}
+          predicates:
+            - Path=/api/tasks/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: taskServiceCB
+                fallbackUri: forward:/fallback/tasks
+
+        # OpenAPI spec proxy for task-service (for aggregated Swagger UI)
+        - id: task-docs-route
+          uri: ${TASK_SERVICE_URL:http://task-service:8000}
+          predicates:
+            - Path=/docs/tasks/**
+          filters:
+            - RewritePath=/docs/tasks/(?<segment>.*), /${segment}
+
+        # WebSocket service REST + OpenAPI proxy
         - id: api-route
-          uri: http://testing-service
+          uri: ${WEBSOCKET_SERVICE_URL:http://websocket-service:9999}
           predicates:
             - Path=/proxy/**
           filters:
             - RewritePath=/proxy/(?<segment>.*), /${segment}
+            - name: CircuitBreaker
+              args:
+                name: websocketServiceCB
+                fallbackUri: forward:/fallback/websocket
 
+        # WebSocket service direct /api/websocket convenience route
+        - id: websocket-api-route
+          uri: ${WEBSOCKET_SERVICE_URL:http://websocket-service:9999}
+          predicates:
+            - Path=/api/websocket/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: websocketServiceCB
+                fallbackUri: forward:/fallback/websocket
+
+        # WebSocket STOMP/SockJS upgrade route
         - id: websocket-route
-          uri: http://testing-service
+          uri: ${WEBSOCKET_SERVICE_URL:http://websocket-service:9999}
           predicates:
             - Path=/proxy/ws/**
           filters:
