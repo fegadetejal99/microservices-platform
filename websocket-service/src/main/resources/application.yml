@@ -1,10 +1,29 @@
 server:
-  port: 9999
+  port: ${SERVER_PORT:9999}
   forward-headers-strategy: framework
+
 spring:
   application:
     name: websocket-service
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
 
+redis:
+  enabled: ${REDIS_ENABLED:true}
+  task-status-channel: ${TASK_STATUS_CHANNEL:task.status.changed}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
 
 springdoc:
   override-with-gateway-url: true
