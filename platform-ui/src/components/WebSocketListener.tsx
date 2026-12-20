@@ -26,10 +26,12 @@ interface WebSocketListenerProps {
   heartbeatMs?: number;
 }
 
+const DEFAULT_GATEWAY = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8081';
+
 const WebSocketListener = ({
   topic,
   onMessage,
-  socketPath = 'http://localhost:8081/proxy/ws/websocket-endpoint',
+  socketPath = `${DEFAULT_GATEWAY}/proxy/ws/websocket-endpoint`,
   reconnectDelayMs = 5000,
   heartbeatMs = 10000,
 }: WebSocketListenerProps) => {
