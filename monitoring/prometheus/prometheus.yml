@@ -1,0 +1,29 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: gateway-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["gateway-service:8081"]
+
+  - job_name: config-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["config-service:8888"]
+
+  - job_name: auth-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["auth-service:8082"]
+
+  - job_name: websocket-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["websocket-service:9999"]
+
+  - job_name: task-service
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["task-service:8000"]
