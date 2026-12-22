@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: microservices-platform
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: microservices-platform
+data:
+  CONFIG_SERVER_URL: "http://config-service:8888"
+  AUTH_SERVICE_URL: "http://auth-service:8082"
+  TASK_SERVICE_URL: "http://task-service:8000"
+  WEBSOCKET_SERVICE_URL: "http://websocket-service:9999"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_URL: "redis://redis:6379/0"
+  REDIS_ENABLED: "true"
+  AUTH_ENABLED: "true"
+  RATE_LIMIT_ENABLED: "true"
+  RATE_LIMIT_MAX_REQUESTS: "60"
+  ALLOWED_ORIGIN: "http://localhost:3000"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: platform-secrets
+  namespace: microservices-platform
+type: Opaque
+stringData:
+  # Replace before deploying to a real cluster.
+  JWT_SECRET: "dev-only-change-me-super-secret-jwt-key-32-bytes"
+  DEMO_USERNAME: "demo"
+  DEMO_PASSWORD: "demo"
+  POSTGRES_DB: "tasks"
+  POSTGRES_USER: "tasks_user"
+  POSTGRES_PASSWORD: "tasks_password"
+  DATABASE_URL: "postgresql://tasks_user:tasks_password@postgres:5432/tasks"

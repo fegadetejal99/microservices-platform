@@ -1,0 +1,163 @@
+services:
+  # --- Infrastructure ---
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tasks
+      POSTGRES_USER: tasks_user
+      POSTGRES_PASSWORD: tasks_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tasks_user -d tasks"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # --- Spring Cloud Config Server ---
+  config-service:
+    build: ./config-service
+    ports:
+      - "8888:8888"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8888/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # --- Core Microservices ---
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "8082:8082"
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-super-secret-jwt-key-32-bytes}
+      DEMO_USERNAME: ${DEMO_USERNAME:-demo}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo}
+    depends_on:
+      config-service:
+        condition: service_started
+
+  task-service:
+    build: ./task-service
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://tasks_user:tasks_password@postgres:5432/tasks
+      REDIS_URL: redis://redis:6379/0
+      REDIS_ENABLED: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker-service:
+    build: ./worker-service
+    ports:
+      - "8090:8090"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      TASK_SERVICE_URL: http://task-service:8000
+      WORK_DELAY_SECONDS: "2.0"
+    depends_on:
+      redis:
+        condition: service_healthy
+      task-service:
+        condition: service_started
+
+  notification-service:
+    build: ./notification-service
+    ports:
+      - "8091:8091"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  websocket-service:
+    build: ./websocket-service
+    ports:
+      - "9999:9999"
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      REDIS_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    depends_on:
+      config-service:
+        condition: service_started
+      redis:
+        condition: service_healthy
+
+  # --- API Gateway (Single Entry Point) ---
+  gateway-service:
+    build: ./gateway-service
+    ports:
+      - "8081:8081"
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      AUTH_SERVICE_URL: http://auth-service:8082
+      TASK_SERVICE_URL: http://task-service:8000
+      WEBSOCKET_SERVICE_URL: http://websocket-service:9999
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-super-secret-jwt-key-32-bytes}
+      AUTH_ENABLED: "true"
+      RATE_LIMIT_ENABLED: "true"
+      RATE_LIMIT_MAX_REQUESTS: "60"
+      ALLOWED_ORIGIN: http://localhost:3000
+    depends_on:
+      - config-service
+      - auth-service
+      - task-service
+      - websocket-service
+
+  # --- Web Dashboard UI ---
+  platform-ui:
+    build:
+      context: ./platform-ui
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8081
+    ports:
+      - "3000:3000"
+    depends_on:
+      - gateway-service
+
+  # --- Monitoring ---
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - gateway-service
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  postgres-data:
