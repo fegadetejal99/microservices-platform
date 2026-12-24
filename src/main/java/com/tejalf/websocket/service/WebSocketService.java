@@ -1,14 +1,14 @@
-package com.test;
+package com.tejalf.websocket.service;
 
-import com.test.websocket.publisher.WebSocketNotify;
+import com.tejalf.websocket.publisher.WebSocketNotify;
 import org.springframework.stereotype.Service;
 
 @Service
-public class TestService {
+public class WebSocketService {
 
 
     @WebSocketNotify(topic = "/topic/messages")
-    public String sayHelloo() {
+    public String sayHello() {
         return "<html><head><style>" +
                 "body { background: #f0f4f8; margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; }" +
                 ".card { background: #fff; padding: 40px 60px; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.10); }" +

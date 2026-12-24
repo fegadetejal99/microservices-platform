@@ -1,4 +1,4 @@
-package com.test.websocket.config;
+package com.tejalf.websocket.config;
 
 import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;

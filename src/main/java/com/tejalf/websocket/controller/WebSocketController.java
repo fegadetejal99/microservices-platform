@@ -1,7 +1,7 @@
-package com.test.controller;
+package com.tejalf.websocket.controller;
 
 
-import com.test.TestService;
+import com.tejalf.websocket.service.WebSocketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,22 +10,22 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 @RestController
-@RequestMapping("/api/test")
+@RequestMapping("/api/websocket")
 @RequiredArgsConstructor
-public class TestController {
+public class WebSocketController {
 
     @Autowired
-    private TestService testService;
+    private WebSocketService webSocketService;
 
     @GetMapping
     public String sayHello() {
-        return testService.sayHelloo();
+        return webSocketService.sayHello();
     }
 
 
     @GetMapping("/health")
     public String healthCheck() {
-        return testService.healthCheck();
+        return webSocketService.healthCheck();
     }
 
 

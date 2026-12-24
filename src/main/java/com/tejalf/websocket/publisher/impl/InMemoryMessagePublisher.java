@@ -1,7 +1,7 @@
-package com.test.websocket.publisher.impl;
+package com.tejalf.websocket.publisher.impl;
 
 
-import com.test.websocket.publisher.MessagePublisher;
+import com.tejalf.websocket.publisher.MessagePublisher;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 

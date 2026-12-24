@@ -1,4 +1,4 @@
-package com.test.websocket.publisher;
+package com.tejalf.websocket.publisher;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

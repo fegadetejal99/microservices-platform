@@ -1,4 +1,4 @@
-package com.test.websocket.publisher;
+package com.tejalf.websocket.publisher;
 
 /**
  * Interface for publishing messages to a specified destination.

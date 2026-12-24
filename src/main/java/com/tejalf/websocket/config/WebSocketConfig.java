@@ -1,4 +1,4 @@
-package com.test.websocket.config;
+package com.tejalf.websocket.config;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Configuration;

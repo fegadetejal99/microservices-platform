@@ -1,8 +1,8 @@
-package com.test.websocket;
+package com.tejalf.websocket;
 
 
-import com.test.websocket.publisher.MessagePublisher;
-import com.test.websocket.publisher.WebSocketNotify;
+import com.tejalf.websocket.publisher.MessagePublisher;
+import com.tejalf.websocket.publisher.WebSocketNotify;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
