@@ -1,10 +1,10 @@
 
  Command:
 # gcloud builds submit --config cloudbuild-deployment.yaml \
-#   --substitutions=_SERVICE_NAME=testing-service,_REPO_URL=https://github.com/your-org/your-repo.git,_GCP_PROJECT_ID=tejalf-project,_REGION=us-central1,_CLUSTER_NAME=my-cluster-name,_REPO_PATH=tejalf-repo
+#   --substitutions=_SERVICE_NAME=websocket-service,_REPO_URL=https://github.com/your-org/your-repo.git,_GCP_PROJECT_ID=tejalf-project,_REGION=us-central1,_CLUSTER_NAME=my-cluster-name,_REPO_PATH=tejalf-repo
 
 substitutions:
-  _SERVICE_NAME: "testing-service"
+  _SERVICE_NAME: "websocket-service"
   _REPO_URL: "https://github.com/your-org/your-repo.git"
   _GCP_PROJECT_ID: "tejalf-project"
   _REGION: "us-central1"

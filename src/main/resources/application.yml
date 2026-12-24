@@ -3,7 +3,7 @@ server:
   forward-headers-strategy: framework
 spring:
   application:
-    name: testing-service
+    name: websocket-service
 
 
 springdoc:

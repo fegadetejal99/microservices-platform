@@ -2,7 +2,7 @@ server:
   port: 8053
 spring:
   application:
-    name: testing-service  # Must match your config file in the Git repo
+    name: websocket-service  # Must match your config file in the Git repo
 
   config:
     import: "configserver:"  # 👈 REQUIRED in Spring Boot 2.4+

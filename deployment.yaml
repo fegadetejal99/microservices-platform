@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: testing-service
+  name: websocket-service
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: testing-service
+      app: websocket-service
   template:
     metadata:
       labels:
-        app: testing-service
+        app: websocket-service
     spec:
       containers:
-        - name: testing-service
-          image: us-central1-docker.pkg.dev/tejal-project/tejal-projects/testing-service:latest
+        - name: websocket-service
+          image: us-central1-docker.pkg.dev/tejal-project/tejal-projects/websocket-service:latest
           ports:
             - containerPort: 9999

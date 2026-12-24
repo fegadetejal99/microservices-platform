@@ -12,10 +12,10 @@ RUN mvn clean package -DskipTests
 
 FROM eclipse-temurin:17-jdk-alpine
 
-WORKDIR /testing-service
+WORKDIR /websocket-service
 
-COPY --from=build /build/target/*.jar testing-service.jar
+COPY --from=build /build/target/*.jar websocket-service.jar
 
 EXPOSE 9999
 
-ENTRYPOINT ["java", "-jar", "testing-service.jar"]
+ENTRYPOINT ["java", "-jar", "websocket-service.jar"]

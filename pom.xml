@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.tejalf.websocket</groupId>
-	<artifactId>testing-service</artifactId>
+	<artifactId>websocket-service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>testing-service</name>
+	<name>websocket-service</name>
 
 	<properties>
 		<java.version>17</java.version>
