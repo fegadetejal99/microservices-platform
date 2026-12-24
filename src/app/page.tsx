@@ -34,18 +34,18 @@ export default function Home() {
         topic="/topic/messages"
         onMessage={handleWebSocketMessage}
       />
-      <h1 style={styles.heading}>API GATEWAY TESTING</h1>
+      <h1 style={styles.heading}>WEBSOCKET UI</h1>
 
       <div style={styles.buttonGroup}>
         <button
-          onClick={() => callApi('test')}
+          onClick={() => callApi('websocket')}
           style={{ ...styles.button, backgroundColor: '#2563eb' }}
         >
           {loading ? 'Loading...' : 'Call Hello World'}
         </button>
 
         <button
-          onClick={() => callApi('test/health')}
+          onClick={() => callApi('websocket/health')}
           style={{ ...styles.button, backgroundColor: '#16a34a' }}
         >
           {loading ? 'Loading...' : 'Call Health'}

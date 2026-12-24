@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Testing application",
-  description: "Application to tet Gateway",
+  title: "WebSocket UI",
+  description: "WebSocket and Gateway UI",
 };
 
 export default function RootLayout({

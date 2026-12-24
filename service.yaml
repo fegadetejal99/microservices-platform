@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: frontend-test
+  name: websocket-ui
 spec:
   type: LoadBalancer
   selector:
-    app: frontend-test
+    app: websocket-ui
   ports:
     - protocol: TCP
       port: 80

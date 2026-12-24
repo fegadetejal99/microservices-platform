@@ -1,7 +1,7 @@
 # Build stage
 FROM node:20-alpine AS builder
 
-WORKDIR /frontend-test
+WORKDIR /websocket-ui
 
 # 1. Copy dependency manifest files
 COPY package*.json ./
@@ -19,8 +19,8 @@ RUN npm run build
 # Production stage
 FROM node:20-alpine
 
-WORKDIR /frontend-test
-COPY --from=builder /frontend-test ./
+WORKDIR /websocket-ui
+COPY --from=builder /websocket-ui ./
 
 EXPOSE 3000
 CMD ["npm", "start"]

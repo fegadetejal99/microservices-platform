@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: frontend-test
+  name: websocket-ui
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: frontend-test
+      app: websocket-ui
   template:
     metadata:
       labels:
-        app: frontend-test
+        app: websocket-ui
     spec:
       containers:
-        - name: frontend-test
-          image: us-central1-docker.pkg.dev/tejal-project/tejal-projects/frontend-test:latest
+        - name: websocket-ui
+          image: us-central1-docker.pkg.dev/tejal-project/tejal-projects/websocket-ui:latest
           ports:
             - containerPort: 3000
